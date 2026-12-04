@@ -12,7 +12,6 @@ export default function PaymentPage() {
   const navigate = useNavigate();
   const request = useFetch(`/bookings/${id}`);
   const { busy, run } = useAction();
-
   const [method, setMethod] = useState('upi');
 
   const completePayment = async (booking) => {
@@ -20,7 +19,7 @@ export default function PaymentPage() {
       () => api.post(`/bookings/${booking._id}/pay`, {
         outcome: 'success',
       }),
-      'Test payment successful'
+      'Payment successful'
     );
 
     if (saved) {
@@ -29,12 +28,12 @@ export default function PaymentPage() {
   };
 
   const methods = [
-    { id: 'upi', title: 'UPI', description: 'Demo UPI payment' },
-    { id: 'card', title: 'Card', description: 'Demo card payment' },
+    { id: 'upi', title: 'UPI', description: 'Pay using UPI' },
+    { id: 'card', title: 'Card', description: 'Pay using card' },
     {
       id: 'netbanking',
       title: 'Net Banking',
-      description: 'Demo banking payment',
+      description: 'Pay through net banking',
     },
   ];
 
@@ -52,7 +51,7 @@ export default function PaymentPage() {
           <div className="mx-auto max-w-3xl">
             <h1>Secure Checkout</h1>
             <p className="mt-1 text-muted">
-              Review your booking and complete the demo payment.
+              Review your booking and complete your payment.
             </p>
 
             <div className="panel mt-5">
@@ -94,7 +93,7 @@ export default function PaymentPage() {
             <div className="panel mt-5">
               <h2>Payment method</h2>
               <p className="mt-1 text-muted">
-                Choose a method for this demo checkout.
+                Select your preferred payment method.
               </p>
 
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
@@ -123,11 +122,6 @@ export default function PaymentPage() {
                   </button>
                 ))}
               </div>
-
-              <p className="mt-3 text-sm text-muted">
-                These options are for display only. No card, UPI, or bank
-                details are required or collected.
-              </p>
             </div>
 
             <div className="panel mt-5">
@@ -135,7 +129,9 @@ export default function PaymentPage() {
 
               <div className="mt-4 space-y-3">
                 <div className="flex justify-between gap-3">
-                  <span className="text-muted">Package price per traveller</span>
+                  <span className="text-muted">
+                    Package price per traveller
+                  </span>
                   <span>{money(unitPrice)}</span>
                 </div>
 
@@ -184,7 +180,7 @@ export default function PaymentPage() {
                 >
                   {busy
                     ? 'Processing...'
-                    : `Complete Test Payment - ${money(booking.total)}`}
+                    : `Pay Now - ${money(booking.total)}`}
                 </button>
 
                 <button
@@ -199,10 +195,6 @@ export default function PaymentPage() {
                 </button>
               </div>
             )}
-
-            <p className="mt-4 text-center text-sm text-muted">
-              Demo payment only. No real money will be collected.
-            </p>
           </div>
         );
       }}
