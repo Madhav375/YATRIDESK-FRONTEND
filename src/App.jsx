@@ -1,4 +1,6 @@
+
 import { Route, Routes } from 'react-router-dom';
+
 import Layout from './components/Layout.jsx';
 import DashboardLayout from './components/DashboardLayout.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
@@ -18,6 +20,7 @@ import ResetPassword from './pages/auth/ResetPassword.jsx';
 import Dashboard from './pages/shared/Dashboard.jsx';
 import Bookings from './pages/shared/Bookings.jsx';
 import BookingDetail from './pages/shared/BookingDetail.jsx';
+import PaymentPage from './pages/shared/PaymentPage.jsx';
 import Profile from './pages/shared/Profile.jsx';
 import Reviews from './pages/shared/Reviews.jsx';
 
@@ -57,9 +60,8 @@ export default function App() {
             <Route index element={<Dashboard />} />
             <Route path="bookings" element={<Bookings />} />
             <Route path="bookings/:id" element={<BookingDetail />} />
-            <Route path="profile" element={<Profile />} />
-
             <Route element={<ProtectedRoute roles={['traveller']} />}>
+              <Route path="bookings/:id/payment" element={<PaymentPage />} />
               <Route path="trips" element={<Trips />} />
               <Route path="trips/new" element={<TripForm />} />
               <Route path="trips/:id" element={<TripDetail />} />

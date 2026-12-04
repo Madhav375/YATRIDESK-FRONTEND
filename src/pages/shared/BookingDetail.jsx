@@ -1,5 +1,5 @@
 
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import ConfirmButton from '../../components/ConfirmButton.jsx';
 import Field from '../../components/Field.jsx';
 import { Badge, Loader } from '../../components/Status.jsx';
@@ -10,25 +10,23 @@ import useForm from '../../hooks/useForm.js';
 import { api } from '../../services/api.js';
 import { date, money, today } from '../../utils/format.js';
 
-function Payment({ booking, onDone }) {
-  const { busy, run } = useAction();
-
-  const pay = () =>
-    run(
-      async () => {
-        await api.post(`/bookings/${booking._id}/pay`, { outcome: 'success' });
-      },
-      'Test payment successful'
-    ).finally(onDone);
+function Payment({ booking }) {
+  const navigate = useNavigate();
 
   return (
     <div className="panel mt-6 border-marigold">
-      <h2>Test payment</h2>
+      <h2>Payment</h2>
       <p className="mt-1 text-muted">
-        This is a simulation. No money moves and no card details are asked for or stored.
+        This is a demo payment. No real money will be collected.
       </p>
-      <div className="mt-4 flex flex-wrap gap-3">
-        <button type="button" className="btn" disabled={busy} onClick={pay}>
+      <div className="mt-4">
+        <button
+          type="button"
+          className="btn"
+          onClick={() =>
+            navigate(`/dashboard/bookings/${booking._id}/payment`)
+          }
+        >
           Pay {money(booking.total)} (test)
         </button>
       </div>
@@ -78,6 +76,7 @@ export default function BookingDetail() {
         const open = ['pending', 'confirmed'].includes(booking.status);
         const isTraveller = user.role === 'traveller';
         const ended = booking.endDate.slice(0, 10) <= today();
+
         const details = [
           ['Travel dates', `${date(booking.startDate)} to ${date(booking.endDate)}`],
           ['Traveller account', `${booking.userId?.name} (${booking.userId?.email})`],
@@ -114,7 +113,7 @@ export default function BookingDetail() {
             </dl>
 
             {isTraveller && open && booking.paymentStatus !== 'paid' && (
-              <Payment booking={booking} onDone={request.reload} />
+              <Payment booking={booking} />
             )}
 
             <div className="mt-6 flex flex-wrap gap-3">
@@ -125,6 +124,7 @@ export default function BookingDetail() {
                   onConfirm={() => change('cancel', {}, 'Booking cancelled')}
                 />
               )}
+
               {!isTraveller && booking.status === 'pending' && (
                 <>
                   <button
@@ -142,6 +142,7 @@ export default function BookingDetail() {
                   />
                 </>
               )}
+
               {!isTraveller && booking.status === 'confirmed' && (
                 <>
                   <button
@@ -160,18 +161,23 @@ export default function BookingDetail() {
                 </>
               )}
             </div>
+
             {!isTraveller && booking.status === 'pending' && booking.paymentStatus !== 'paid' && (
               <p className="mt-2 text-muted">
                 You can confirm after the traveller completes payment.
               </p>
             )}
+
             {!isTraveller && booking.status === 'confirmed' && !ended && (
-              <p className="mt-2 text-muted">You can mark this completed after the travel dates.</p>
+              <p className="mt-2 text-muted">
+                You can mark this completed after the travel dates.
+              </p>
             )}
 
             {isTraveller && booking.status === 'completed' && !review && (
               <ReviewForm bookingId={booking._id} onDone={request.reload} />
             )}
+
             {review && (
               <div className="panel mt-6">
                 <h2>Review: {review.rating}/5</h2>
