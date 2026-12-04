@@ -7,6 +7,64 @@ import useFetch from '../../hooks/useFetch.js';
 import { api } from '../../services/api.js';
 import { date, money } from '../../utils/format.js';
 
+const inputClass =
+  'mt-2 w-full rounded-lg border border-gray-300 p-3';
+
+function SampleQR() {
+  const size = 21;
+
+  const isFinder = (r, c, sr, sc) => {
+    const dr = r - sr;
+    const dc = c - sc;
+    if (dr < 0 || dr > 6 || dc < 0 || dc > 6) return null;
+    return (
+      dr === 0 || dr === 6 || dc === 0 || dc === 6 ||
+      (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4)
+    );
+  };
+
+  return (
+    <div className="mx-auto w-fit rounded-xl border bg-white p-3">
+      <div
+        className="grid"
+        style={{
+          gridTemplateColumns: `repeat(${size}, 8px)`,
+          gap: '2px',
+        }}
+      >
+        {Array.from({ length: size * size }, (_, index) => {
+          const r = Math.floor(index / size);
+          const c = index % size;
+
+          const finder =
+            isFinder(r, c, 0, 0) ??
+            isFinder(r, c, 0, 14) ??
+            isFinder(r, c, 14, 0);
+
+          const dark =
+            finder !== null
+              ? finder
+              : ((r * 7 + c * 11 + r * c) % 5 < 2);
+
+          return (
+            <div
+              key={index}
+              style={{
+                width: 8,
+                height: 8,
+                background: dark ? '#111827' : '#ffffff',
+              }}
+            />
+          );
+        })}
+      </div>
+      <p className="mt-3 text-center text-xs font-bold text-gray-700">
+        SAMPLE QR
+      </p>
+    </div>
+  );
+}
+
 export default function PaymentPage() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -14,24 +72,13 @@ export default function PaymentPage() {
   const { busy, run } = useAction();
 
   const [method, setMethod] = useState('upi');
-
-  const [upiApp, setUpiApp] = useState('Google Pay');
   const [upiId, setUpiId] = useState('');
-  const [upiName, setUpiName] = useState('');
-
+  const [upiApp, setUpiApp] = useState('Google Pay');
   const [cardName, setCardName] = useState('');
   const [cardType, setCardType] = useState('Visa');
   const [cardCategory, setCardCategory] = useState('Debit Card');
   const [cardBank, setCardBank] = useState('');
-
   const [bank, setBank] = useState('');
-  const [accountName, setAccountName] = useState('');
-  const [accountType, setAccountType] = useState('Savings');
-
-  const [billingName, setBillingName] = useState('');
-  const [billingEmail, setBillingEmail] = useState('');
-  const [billingAddress, setBillingAddress] = useState('');
-
   const [error, setError] = useState('');
 
   const methods = [
@@ -40,20 +87,15 @@ export default function PaymentPage() {
     {
       id: 'netbanking',
       title: 'Net Banking',
-      description: 'Pay through your bank',
+      description: 'Pay through net banking',
     },
   ];
 
   const completePayment = async (booking) => {
     setError('');
 
-    if (!billingName.trim() || !billingEmail.trim() || !billingAddress.trim()) {
-      setError('Please complete all billing details.');
-      return;
-    }
-
-    if (method === 'upi' && (!upiId.trim() || !upiName.trim())) {
-      setError('Please enter the sample UPI ID and payer name.');
+    if (method === 'upi' && !upiId.trim()) {
+      setError('Please enter a sample UPI ID.');
       return;
     }
 
@@ -62,8 +104,8 @@ export default function PaymentPage() {
       return;
     }
 
-    if (method === 'netbanking' && (!bank || !accountName.trim())) {
-      setError('Please select a bank and enter the account holder display name.');
+    if (method === 'netbanking' && !bank) {
+      setError('Please select a bank.');
       return;
     }
 
@@ -79,9 +121,6 @@ export default function PaymentPage() {
       navigate(`/dashboard/bookings/${booking._id}`);
     }
   };
-
-  const inputClass =
-    'mt-2 w-full rounded-lg border border-gray-300 p-3';
 
   return (
     <Loader request={request}>
@@ -116,21 +155,18 @@ export default function PaymentPage() {
                   <p className="text-muted">Package</p>
                   <p className="font-semibold">{booking.packageTitle}</p>
                 </div>
-
                 <div>
                   <p className="text-muted">Traveller</p>
                   <p className="font-semibold">
                     {booking.userId?.name || 'Traveller'}
                   </p>
                 </div>
-
                 <div>
                   <p className="text-muted">Travel dates</p>
                   <p className="font-semibold">
                     {date(booking.startDate)} to {date(booking.endDate)}
                   </p>
                 </div>
-
                 <div>
                   <p className="text-muted">Number of travellers</p>
                   <p className="font-semibold">{travellerCount}</p>
@@ -138,7 +174,6 @@ export default function PaymentPage() {
               </div>
             </div>
 
-            {/* Payment Method */}
             <div className="panel mt-5">
               <h2>Payment method</h2>
               <p className="mt-1 text-muted">
@@ -177,7 +212,10 @@ export default function PaymentPage() {
             {/* UPI */}
             {method === 'upi' && (
               <div className="panel mt-5">
-                <h2>UPI Payment Details</h2>
+                <h2>UPI Payment</h2>
+                <p className="mt-1 text-muted">
+                  Choose a UPI app and enter a fictional sample ID.
+                </p>
 
                 <label className="mt-4 block font-semibold">
                   Select UPI App
@@ -193,16 +231,6 @@ export default function PaymentPage() {
                 </select>
 
                 <label className="mt-4 block font-semibold">
-                  Payer Name
-                </label>
-                <input
-                  value={upiName}
-                  onChange={(e) => setUpiName(e.target.value)}
-                  placeholder="Enter sample payer name"
-                  className={inputClass}
-                />
-
-                <label className="mt-4 block font-semibold">
                   Sample UPI ID
                 </label>
                 <input
@@ -212,16 +240,30 @@ export default function PaymentPage() {
                   className={inputClass}
                 />
 
-                <p className="mt-2 text-sm text-muted">
-                  Use fictional sample details only. No actual UPI transaction is made.
-                </p>
+                <div className="mt-6 rounded-xl border p-5 text-center">
+                  <h3 className="font-semibold">Scan QR Code</h3>
+                  <p className="mb-4 mt-1 text-sm text-muted">
+                    Sample checkout QR visual
+                  </p>
+                  <SampleQR />
+                  <p className="mt-3 text-xs text-muted">
+                    Sample only — not scannable and not linked to a payment account.
+                  </p>
+                </div>
               </div>
             )}
 
-            {/* Card */}
+            {/* CARD */}
             {method === 'card' && (
               <div className="panel mt-5">
-                <h2>Card Payment Details</h2>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2>Card Payment</h2>
+                  <div className="flex gap-2 text-sm font-bold">
+                    <span>VISA</span>
+                    <span>Mastercard</span>
+                    <span>RuPay</span>
+                  </div>
+                </div>
 
                 <label className="mt-4 block font-semibold">
                   Card Category
@@ -241,9 +283,39 @@ export default function PaymentPage() {
                 <input
                   value={cardName}
                   onChange={(e) => setCardName(e.target.value)}
-                  placeholder="Enter sample cardholder name"
+                  placeholder="Sample cardholder name"
                   className={inputClass}
                 />
+
+                <label className="mt-4 block font-semibold">
+                  Card Number
+                </label>
+                <input
+                  value="•••• •••• •••• 4242"
+                  readOnly
+                  className={`${inputClass} bg-gray-100`}
+                />
+
+                <div className="mt-4 grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block font-semibold">
+                      Expiry Date
+                    </label>
+                    <input
+                      value="MM / YY"
+                      readOnly
+                      className={`${inputClass} bg-gray-100`}
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-semibold">CVV</label>
+                    <input
+                      value="•••"
+                      readOnly
+                      className={`${inputClass} bg-gray-100`}
+                    />
+                  </div>
+                </div>
 
                 <label className="mt-4 block font-semibold">
                   Card Network
@@ -275,13 +347,14 @@ export default function PaymentPage() {
                   <option>Kotak Mahindra Bank</option>
                 </select>
 
-                <p className="mt-2 text-sm text-muted">
-                  No card number, expiry date or CVV is collected.
+                <p className="mt-3 text-sm text-muted">
+                  Card number, expiry and CVV are sample display fields only.
+                  Never enter real card details here.
                 </p>
               </div>
             )}
 
-            {/* Net Banking */}
+            {/* NET BANKING */}
             {method === 'netbanking' && (
               <div className="panel mt-5">
                 <h2>Net Banking Details</h2>
@@ -303,102 +376,28 @@ export default function PaymentPage() {
                   <option value="Kotak">Kotak Mahindra Bank</option>
                 </select>
 
-                <label className="mt-4 block font-semibold">
-                  Account Holder Name
-                </label>
-                <input
-                  value={accountName}
-                  onChange={(e) => setAccountName(e.target.value)}
-                  placeholder="Enter sample account holder name"
-                  className={inputClass}
-                />
-
-                <label className="mt-4 block font-semibold">
-                  Account Type
-                </label>
-                <select
-                  value={accountType}
-                  onChange={(e) => setAccountType(e.target.value)}
-                  className={inputClass}
-                >
-                  <option>Savings</option>
-                  <option>Current</option>
-                </select>
-
                 <p className="mt-2 text-sm text-muted">
-                  No account number, banking password or OTP is required.
+                  No banking login details or passwords are required.
                 </p>
               </div>
             )}
 
-            {/* Billing Details */}
+            {/* PRICE SUMMARY */}
             <div className="panel mt-5">
-              <h2>Billing Information</h2>
-              <p className="mt-1 text-muted">
-                Enter sample details for the checkout summary.
-              </p>
-
-              <label className="mt-4 block font-semibold">
-                Billing Name
-              </label>
-              <input
-                value={billingName}
-                onChange={(e) => setBillingName(e.target.value)}
-                placeholder="Enter billing name"
-                className={inputClass}
-              />
-
-              <label className="mt-4 block font-semibold">
-                Email Address
-              </label>
-              <input
-                type="email"
-                value={billingEmail}
-                onChange={(e) => setBillingEmail(e.target.value)}
-                placeholder="traveller@example.com"
-                className={inputClass}
-              />
-
-              <label className="mt-4 block font-semibold">
-                Billing Address
-              </label>
-              <textarea
-                value={billingAddress}
-                onChange={(e) => setBillingAddress(e.target.value)}
-                placeholder="Enter sample billing address"
-                rows={3}
-                className={inputClass}
-              />
-            </div>
-
-            {/* Order Review */}
-            <div className="panel mt-5">
-              <h2>Order Review</h2>
-
+              <h2>Price Summary</h2>
               <div className="mt-4 space-y-3">
                 <div className="flex justify-between gap-3">
-                  <span className="text-muted">Package price per traveller</span>
+                  <span className="text-muted">
+                    Package price per traveller
+                  </span>
                   <span>{money(unitPrice)}</span>
                 </div>
-
                 <div className="flex justify-between gap-3">
-                  <span className="text-muted">Number of travellers</span>
+                  <span className="text-muted">Travellers</span>
                   <span>× {travellerCount}</span>
                 </div>
-
-                <div className="flex justify-between gap-3">
-                  <span className="text-muted">Payment method</span>
-                  <span className="font-semibold">
-                    {method === 'upi'
-                      ? `UPI - ${upiApp}`
-                      : method === 'card'
-                        ? `${cardCategory} - ${cardType}`
-                        : 'Net Banking'}
-                  </span>
-                </div>
-
                 <div className="flex justify-between gap-3 border-t pt-3">
-                  <span className="font-semibold">Final Amount</span>
+                  <span className="font-semibold">Total Amount</span>
                   <span className="text-2xl font-bold">
                     {money(booking.total)}
                   </span>
@@ -406,11 +405,10 @@ export default function PaymentPage() {
               </div>
             </div>
 
-            {/* Payment Confirmation */}
             <div className="panel mt-5">
               <p className="text-sm text-muted">
-                This checkout uses a simulated payment process. No real payment
-                is processed and no money is collected.
+                This is a simulated checkout. No actual payment is processed
+                and no money is collected.
               </p>
             </div>
 
