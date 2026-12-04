@@ -1,3 +1,4 @@
+
 import { useParams } from 'react-router-dom';
 import ConfirmButton from '../../components/ConfirmButton.jsx';
 import Field from '../../components/Field.jsx';
@@ -12,11 +13,13 @@ import { date, money, today } from '../../utils/format.js';
 function Payment({ booking, onDone }) {
   const { busy, run } = useAction();
 
-  const pay = (outcome) =>
-    run(async () => {
-      const data = await api.post(`/bookings/${booking._id}/pay`, { outcome });
-      if (outcome === 'failure') throw new Error(data.message);
-    }, 'Test payment successful').finally(onDone);
+  const pay = () =>
+    run(
+      async () => {
+        await api.post(`/bookings/${booking._id}/pay`, { outcome: 'success' });
+      },
+      'Test payment successful'
+    ).finally(onDone);
 
   return (
     <div className="panel mt-6 border-marigold">
@@ -25,11 +28,8 @@ function Payment({ booking, onDone }) {
         This is a simulation. No money moves and no card details are asked for or stored.
       </p>
       <div className="mt-4 flex flex-wrap gap-3">
-        <button type="button" className="btn" disabled={busy} onClick={() => pay('success')}>
+        <button type="button" className="btn" disabled={busy} onClick={pay}>
           Pay {money(booking.total)} (test)
-        </button>
-        <button type="button" className="btn-light" disabled={busy} onClick={() => pay('failure')}>
-          Simulate a failed payment
         </button>
       </div>
     </div>
