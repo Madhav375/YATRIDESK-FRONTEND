@@ -10,7 +10,7 @@ export default function Layout() {
       </main>
       <footer className="mt-16 border-t border-line bg-white py-6">
         <p className="container-page text-muted">
-          Yatra Desk is a student capstone project. Payments are simulated.
+         
         </p>
       </footer>
     </div>
